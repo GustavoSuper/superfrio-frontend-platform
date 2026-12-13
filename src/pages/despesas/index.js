@@ -249,6 +249,14 @@ export default function List_Despesas({ history }) {
     </span>
   );
 
+  // Data da decisão do gestor: aprovação (status 2) ou recusa (status 3).
+  // Recusas antigas, de antes de existir o campo rejectedAt, usam a data da última atualização.
+  const decisionDate = (row) => {
+    if (String(row.status) === "2") return row.approvedAt || null;
+    if (String(row.status) === "3") return row.rejectedAt || row.updatedAt || null;
+    return null;
+  };
+
   const sortDate = (rowA, rowB, field) => {
     const dateA = rowA[field] ? new Date(rowA[field]).getTime() : 0;
     const dateB = rowB[field] ? new Date(rowB[field]).getTime() : 0;
@@ -297,13 +305,24 @@ export default function List_Despesas({ history }) {
       },
       {
         id: "approvedAt",
-        name: "Aprovado em",
+        name: "Aprovado/Recusado em",
         selector: "approvedAt",
         sortable: true,
-        sortFunction: (rowA, rowB) => sortDate(rowA, rowB, "approvedAt"),
-        width: "126px",
+        sortFunction: (rowA, rowB) => {
+          const a = decisionDate(rowA) ? new Date(decisionDate(rowA)).getTime() : 0;
+          const b = decisionDate(rowB) ? new Date(decisionDate(rowB)).getTime() : 0;
+          return a - b;
+        },
+        width: "150px",
         compact: true,
-        cell: (row) => (row.approvedAt ? formatDate(row.approvedAt) : "-"),
+        cell: (row) => {
+          const data = decisionDate(row);
+          if (!data) return "-";
+          if (String(row.status) === "3") {
+            return <span style={{ color: "#c0392b" }} title="Data da recusa">{formatDate(data)}</span>;
+          }
+          return <span title="Data da aprovação">{formatDate(data)}</span>;
+        },
       },
       {
         id: "status",
