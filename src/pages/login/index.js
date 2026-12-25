@@ -38,6 +38,11 @@ export default function Login({ history }) {
                 setLoading(false);
                 return;
             }else{
+                if (res.data.token) {
+                    localStorage.setItem('sftoken', res.data.token);
+                } else {
+                    localStorage.removeItem('sftoken');
+                }
                 localStorage.setItem('sfuseremail', email);
                 localStorage.setItem('sfusernome', res.data.nome);
                 localStorage.setItem('sfuserid', res.data._id);
