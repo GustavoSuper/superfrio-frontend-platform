@@ -53,7 +53,7 @@ export default function Edit_Usuario({ history }) {
   
         setNome(data[0].nome);
         setEmail(data[0].email);
-        setPwd(data[0].pwd);
+        // A senha não vem mais da API. O campo fica vazio e só é enviado se for preenchido.
         setTelefone(data[0].telefone);
         setCentro_custo(data[0].centro_custo);
         setAdmin(data[0].admin);
@@ -79,7 +79,7 @@ export default function Edit_Usuario({ history }) {
         const dataobj = {
           nome: nome, 
           email: email,
-          pwd: pwd,
+          ...(pwd ? { pwd: pwd } : {}),
           validado:true,
           telefone: telefone,
           centro_custo: centro_custo,
@@ -185,15 +185,15 @@ export default function Edit_Usuario({ history }) {
                         className="col-sm-2"
                         htmlFor="nome"
                       >
-                        Senha*
+                        Nova senha
                       </label>
                       <div className="col-sm-4">
                       <input
                         id="nome"
                         type="password"
-                        placeholder="Senha do Usuário"
+                        placeholder="Deixe vazio para manter a senha atual"
+                        autoComplete="new-password"
                         className="form-control"
-                        required
                         maxLength={20}
                         value={pwd}
                         onChange={event => setPwd(event.target.value)}
