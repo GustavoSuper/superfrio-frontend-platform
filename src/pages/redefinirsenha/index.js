@@ -20,13 +20,12 @@ export default function Redefinirsenha({ history }) {
     async function handleSubmit(event){
         event.preventDefault();
 
-        const userid = param[4];
-        const passcd = param[5];
-
-        if(userid.toString().substring(0 ,1) != passcd.toString().substring(0,1) || userid.toString().substring(5 ,6) != passcd.toString().substring(1,2)){
-            alert("Link de revalidacao invalido. Por favor solicitar novamente.");
+        // O link do e-mail traz um token assinado pelo servidor (vale 1 hora e só uma vez).
+        const token = String(param[4] || "").split(/[?#]/)[0];
+        if (!token) {
+            alert("Link de redefinição inválido. Por favor, solicite novamente.");
             return;
-        } 
+        }
 
         if (pwd !== pwd2) {
             alert("As duas senhas estão diferentes, por favor validar");
@@ -35,22 +34,14 @@ export default function Redefinirsenha({ history }) {
 
         setLoading(true);
 
-        const dataobj = { 
-            pwd: pwd
-        };
-
-        await api.put('/usuarios/' + param[4], dataobj)
+        await api.post('/auth/redefinir-senha', { token: token, pwd: pwd })
         .then((res) => {
-            if(res.status == 200){
-                setLoading(false);
-                setHidden(true);
-                SetStatusUser("Senha alterada com sucesso. Faça seu login no aplicativo");
-            }else{
-                SetStatusUser("Sua senha NÃO foi alterada, tente novamente");
-                setLoading(false);
-            }
+            setLoading(false);
+            setHidden(true);
+            SetStatusUser("Senha alterada com sucesso. Faça seu login no aplicativo");
         }).catch((error) => {
-            SetStatusUser("Sua senha NÃO foi alterada, tente novamente");
+            const msg = error && error.response && error.response.data && error.response.data.error;
+            SetStatusUser(msg || "Sua senha NÃO foi alterada, tente novamente");
             setLoading(false);
         });
     }

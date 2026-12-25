@@ -40,8 +40,11 @@ export default function Login({ history }) {
             }else{
                 if (res.data.token) {
                     localStorage.setItem('sftoken', res.data.token);
+                    localStorage.removeItem('sfsemtoken');
                 } else {
+                    // Servidor sem JWT_SECRET: segue sem token e não força novo login em loop.
                     localStorage.removeItem('sftoken');
+                    localStorage.setItem('sfsemtoken', '1');
                 }
                 localStorage.setItem('sfuseremail', email);
                 localStorage.setItem('sfusernome', res.data.nome);
